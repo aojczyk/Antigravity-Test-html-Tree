@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-25T11:04:19.073Z",
+  "generatedAt": "2026-11-28T10:30:07.965Z",
   "stats": {
-    "htmlFileCount": 53,
-    "trackedFileCount": 56
+    "htmlFileCount": 54,
+    "trackedFileCount": 57
   },
   "files": {
     "1 ETAP-OK--poprawka-WARP-fix.html": {
@@ -47,16 +47,16 @@
       "lines": 580
     },
     "index.html": {
-      "hash": "efeba4cbe4b4",
-      "lines": 1179
+      "hash": "26b3b1ae97bb",
+      "lines": 1209
     },
     "light-checker.html": {
       "hash": "35283883019d",
       "lines": 30
     },
     "package.json": {
-      "hash": "99c039ad725e",
-      "lines": 11
+      "hash": "9822f07f34d7",
+      "lines": 12
     },
     "scratch-view.html": {
       "hash": "90e393b3494e",
@@ -67,8 +67,8 @@
       "lines": 12
     },
     "static-server.js": {
-      "hash": "b66ad626816f",
-      "lines": 274
+      "hash": "be2fcd94ea75",
+      "lines": 283
     },
     "stroke-only.html": {
       "hash": "8bc3aeed0bce",
@@ -85,6 +85,10 @@
     "temperature_tester.html": {
       "hash": "feb8ea6888d6",
       "lines": 413
+    },
+    "TEST-ai-raster-dwubarwne.html": {
+      "hash": "cd1cd4fbb5f3",
+      "lines": 1889
     },
     "TEST-birefnet.html": {
       "hash": "536ed03c2285",
