@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-25T11:04:19.073Z",
+  "stats": {
+    "htmlFileCount": 53,
+    "trackedFileCount": 56
+  },
+  "files": {
+    "1 ETAP-OK--poprawka-WARP-fix.html": {
+      "hash": "b8cf54c52b73",
+      "lines": 2014
+    },
+    "2 ETAP-OK-edytor-warp-puppet-FIX-precyzyjne-pinezki.html": {
+      "hash": "6863d7727e56",
+      "lines": 3818
+    },
+    "3 ETAP-OK-sklejka-drag-and-drop.html": {
+      "hash": "f5ed5ba6089d",
+      "lines": 4044
+    },
+    "approved-prototypes.json": {
+      "hash": "74b090ac7820",
+      "lines": 11
+    },
+    "concentric-preview.html": {
+      "hash": "326c7db161e7",
+      "lines": 11
+    },
+    "debug-layers.html": {
+      "hash": "fd384446a399",
+      "lines": 27
+    },
+    "dowod_kompozycji.html": {
+      "hash": "3555c17cb8b5",
+      "lines": 183
+    },
+    "dowod_wideo_broll.html": {
+      "hash": "6094bd23cb3e",
+      "lines": 137
+    },
+    "final-preview-comparison.html": {
+      "hash": "7e8300bfc86f",
+      "lines": 58
+    },
+    "galeria-plomieni.html": {
+      "hash": "c170ad9a138f",
+      "lines": 580
+    },
+    "index.html": {
+      "hash": "efeba4cbe4b4",
+      "lines": 1179
+    },
+    "light-checker.html": {
+      "hash": "35283883019d",
+      "lines": 30
+    },
+    "package.json": {
+      "hash": "99c039ad725e",
+      "lines": 11
+    },
+    "scratch-view.html": {
+      "hash": "90e393b3494e",
+      "lines": 38
+    },
+    "snap-false-preview.html": {
+      "hash": "fa0ee0a2c4b3",
+      "lines": 12
+    },
+    "static-server.js": {
+      "hash": "b66ad626816f",
+      "lines": 274
+    },
+    "stroke-only.html": {
+      "hash": "8bc3aeed0bce",
+      "lines": 11
+    },
+    "SZKIC-BENTO-START-netflix.html": {
+      "hash": "2768d7d22c1b",
+      "lines": 1327
+    },
+    "SZKIC-BENTO-START.html": {
+      "hash": "10b59e392ef5",
+      "lines": 971
+    },
+    "temperature_tester.html": {
+      "hash": "feb8ea6888d6",
+      "lines": 413
+    },
+    "TEST-birefnet.html": {
+      "hash": "536ed03c2285",
+      "lines": 475
+    },
+    "test-corners-preview.html": {
+      "hash": "2cc6acdff7d4",
+      "lines": 30
+    },
+    "TEST-dual-light-relighting.html": {
+      "hash": "fced0b8723ca",
+      "lines": 2209
+    },
+    "TEST-edge-aware-blend.html": {
+      "hash": "b32b66260892",
+      "lines": 904
+    },
+    "TEST-fire-blend-2.5d-layers.html": {
+      "hash": "4a837243d75a",
+      "lines": 2448
+    },
+    "TEST-generator-wektorow.html": {
+      "hash": "070cdaf4adf3",
+      "lines": 3464
+    },
+    "TEST-glebia-depth-anything.html": {
+      "hash": "cfa8f6b8ae1a",
+      "lines": 1710
+    },
+    "TEST-inteligentny-blend-warstwy.html": {
+      "hash": "d6dfe2664864",
+      "lines": 1170
+    },
+    "TEST-kinowe-3d-lut.html": {
+      "hash": "aebd3e518324",
+      "lines": 1095
+    },
+    "TEST-kolizja-przenikanie.html": {
+      "hash": "3028df2ea361",
+      "lines": 756
+    },
+    "TEST-kompozycja-tla-blend-kinowy-przestrzenny.html": {
+      "hash": "538783148d17",
+      "lines": 2734
+    },
+    "TEST-kompozycja-tla.html": {
+      "hash": "fa84ee4448df",
+      "lines": 2293
+    },
+    "TEST-mix-maski.html": {
+      "hash": "1338736c5d98",
+      "lines": 1412
+    },
+    "TEST-nowy-silnik-wycinania.html": {
+      "hash": "87b76120e31d",
+      "lines": 531
+    },
+    "TEST-photoshop-autoblend-v1.0-STABILNA.html": {
+      "hash": "343560eb4506",
+      "lines": 1339
+    },
+    "TEST-photoshop-autoblend-v1.1.html": {
+      "hash": "d08b32b1d993",
+      "lines": 1837
+    },
+    "TEST-photoshop-autoblend-v1.2-2D-STABILNA.html": {
+      "hash": "6aab9a5ab426",
+      "lines": 2176
+    },
+    "TEST-photoshop-autoblend-v1.2.html": {
+      "hash": "390466b7f904",
+      "lines": 1848
+    },
+    "TEST-photoshop-autoblend-v1.3.html": {
+      "hash": "cc0be8ce301c",
+      "lines": 2112
+    },
+    "TEST-photoshop-autoblend-v1.4.html": {
+      "hash": "909c488a0ce1",
+      "lines": 2119
+    },
+    "TEST-photoshop-autoblend-v2.0-multi.htm": {
+      "hash": "79eafdb0349b",
+      "lines": 2110
+    },
+    "TEST-photoshop-autoblend-v2.0-multi.html": {
+      "hash": "79eafdb0349b",
+      "lines": 2110
+    },
+    "TEST-photoshop-autoblend-v2.1-smart-arrange.html": {
+      "hash": "d6ddcabd4dc6",
+      "lines": 2870
+    },
+    "TEST-photoshop-autoblend.html": {
+      "hash": "909c488a0ce1",
+      "lines": 2119
+    },
+    "TEST-pixi-shader-color-lab.html": {
+      "hash": "0dd3aff1faf7",
+      "lines": 1401
+    },
+    "TEST-rmbg2.html": {
+      "hash": "0966c2954bc1",
+      "lines": 732
+    },
+    "TEST-saliency-porownanie.html": {
+      "hash": "72ede7120a20",
+      "lines": 935
+    },
+    "TEST-single-photo-smoke-blend.html": {
+      "hash": "28339c41d573",
+      "lines": 1470
+    },
+    "TEST-single-photo-smoke-depth.html": {
+      "hash": "28339c41d573",
+      "lines": 1470
+    },
+    "TEST-smoke-blend-2.5d-layers.html": {
+      "hash": "24bc01bb4469",
+      "lines": 2080
+    },
+    "TEST-street-art-kreskowka.html": {
+      "hash": "213a3c11de88",
+      "lines": 1314
+    },
+    "TEST-szkicownik-sketchbook.html": {
+      "hash": "1a21362b0458",
+      "lines": 1438
+    },
+    "view-actual-svg.html": {
+      "hash": "6d305e51d1cc",
+      "lines": 48
+    },
+    "view-ai-bubble.html": {
+      "hash": "efb181f0e2ad",
+      "lines": 37
+    },
+    "zoom-ideal.html": {
+      "hash": "4d6f2ce45cae",
+      "lines": 11
+    },
+    "zoom-unify-test.html": {
+      "hash": "822abd74323f",
+      "lines": 11
+    }
+  }
+}
