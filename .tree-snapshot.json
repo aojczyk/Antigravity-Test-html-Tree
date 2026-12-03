@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T10:30:07.965Z",
+  "generatedAt": "2026-12-03T12:04:34.845Z",
   "stats": {
     "htmlFileCount": 54,
     "trackedFileCount": 57
@@ -91,8 +91,8 @@
       "lines": 1889
     },
     "TEST-birefnet.html": {
-      "hash": "536ed03c2285",
-      "lines": 475
+      "hash": "70b958dbc94a",
+      "lines": 481
     },
     "test-corners-preview.html": {
       "hash": "2cc6acdff7d4",
@@ -143,7 +143,7 @@
       "lines": 1412
     },
     "TEST-nowy-silnik-wycinania.html": {
-      "hash": "87b76120e31d",
+      "hash": "58edf54c987f",
       "lines": 531
     },
     "TEST-photoshop-autoblend-v1.0-STABILNA.html": {
