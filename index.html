@@ -51,6 +51,8 @@
     }
     .btn:hover { color: var(--text); border-color: var(--border-strong); }
     .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-count { font-size: 10px; opacity: 0.72; font-variant-numeric: tabular-nums; margin-left: 1px; }
+    .btn.active .filter-count { opacity: 0.92; }
     .btn.primary { background: #1e293b; border-color: var(--accent); color: #93c5fd; }
     .btn.primary:hover { background: var(--accent); color: #fff; }
     .btn.danger { color: #fca5a5; border-color: #7f1d1d; background: #2a1517; }
@@ -393,6 +395,8 @@
   .board-card.dragging { opacity: 0.4; }
   .board-card-title { line-height: 1.35; }
   .board-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; font-size: 10.5px; color: var(--muted); }
+  .board-quick-ok { margin-left: auto; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: 1px 5px; font-size: 10px; cursor: pointer; line-height: 1.3; }
+  .board-quick-ok:hover { border-color: var(--ok); color: var(--ok); }
   .board-card-meta svg { vertical-align: -2px; }
   .board-stars { display: inline-flex; gap: 2px; }
   .board-star { background: none; border: 0; padding: 0; color: var(--border-strong); cursor: pointer; line-height: 0; }
@@ -467,6 +471,10 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span id="connect-label">Podłącz folder</span>
       </button>
+      <button class="btn" id="btn-reload-data" title="Przeładuj data.js z dysku bez gubienia pozycji/zoomu">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Odśwież
+      </button>
       <button class="btn" id="btn-save-data" title="Zapisz zmiany do data.js">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         Zapisz data.js
@@ -520,6 +528,9 @@
         <div class="drawer-title-row">
           <span class="dot" id="d-status-dot"></span>
           <input type="text" id="d-title" class="drawer-title-input" placeholder="Nazwa węzła" />
+          <button class="icon-btn" id="d-btn-copy-ai" title="Kopiuj gotowy kontekst węzła dla AI (Antigravity)" style="padding:4px 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
           <button class="icon-btn" id="d-btn-pin" title="Przypnij / Odepnij węzeł na planszy" style="padding:4px 6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-2-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-2 2-2z"/></svg>
           </button>
@@ -1481,7 +1492,41 @@
     $('zoom-readout').textContent = `${Math.round(scale * 100)}%`;
   }
 
+  function updateFilterCounts() {
+    const counts = { all: 0, ok: 0, wip: 0, warn: 0, err: 0, idea: 0, test: 0 };
+    (function walkCounts(n) {
+      if (!n) return;
+      counts.all += 1;
+      const st = n.status;
+      if (st && Object.prototype.hasOwnProperty.call(counts, st)) counts[st] += 1;
+      if (Array.isArray(n.children)) n.children.forEach(walkCounts);
+    })(treeData);
+
+    const setBadge = (btn, val) => {
+      if (!btn) return;
+      let badge = btn.querySelector('.filter-count');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'filter-count';
+        btn.appendChild(badge);
+      }
+      badge.textContent = String(val);
+    };
+
+    ['all', 'ok', 'wip', 'warn', 'err', 'idea', 'test'].forEach(key => {
+      setBadge(document.querySelector(`.btn[data-filter="${key}"]`), counts[key] || 0);
+    });
+    const pinLbl = $('pinned-filter-label');
+    if (pinLbl) pinLbl.textContent = pinnedIds.size > 0 ? `Przypięte (${pinnedIds.size})` : 'Przypięte';
+    const starLbl = $('starred-filter-label');
+    if (starLbl) {
+      const sc = countStarredNodes(treeData);
+      starLbl.textContent = sc > 0 ? `Priorytet (${sc})` : 'Priorytet';
+    }
+  }
+
   function renderTree() {
+    updateFilterCounts();
     if (viewMode === 'board') { syncGuardianNodeState(); syncTimelineUi(); renderBoard(); return; }
     syncGuardianNodeState();
     syncTimelineUi();
@@ -2420,6 +2465,63 @@
   };
   $('d-btn-add-child').onclick = () => addChildNode(selectedId);
   $('d-btn-pin').onclick = () => togglePin(selectedId);
+  const copyAiBtn = $('d-btn-copy-ai');
+  if (copyAiBtn) {
+    copyAiBtn.onclick = async () => {
+      const node = findNode(treeData, selectedId);
+      if (!node) return;
+      const snippet = (node.note || '').trim().slice(0, 1500);
+      const shots = Array.isArray(node.screenshots) && node.screenshots.length
+        ? `screenshots: ${node.screenshots.map(s => `screenshots/${s}`).join(', ')}`
+        : '';
+      const mds = Array.isArray(node.mdFiles) && node.mdFiles.length
+        ? `notatki: ${node.mdFiles.map(m => `notatki/${m}`).join(', ')}`
+        : '';
+      const payload = [
+        `[Węzeł drzewka] ${node.label || ''}`,
+        `id: ${node.id} | featureId: ${node.featureId || '—'} | status: ${node.status || '—'}`,
+        `path: ${node.path || '—'}`,
+        shots,
+        mds,
+        snippet ? `---\n${snippet}` : ''
+      ].filter(Boolean).join('\n');
+      try {
+        await navigator.clipboard.writeText(payload);
+        const origTitle = copyAiBtn.title;
+        copyAiBtn.style.color = 'var(--ok)';
+        copyAiBtn.title = 'Skopiowano dla AI!';
+        setTimeout(() => { copyAiBtn.style.color = ''; copyAiBtn.title = origTitle; }, 1400);
+      } catch {}
+    };
+  }
+  const reloadDataBtn = $('btn-reload-data');
+  if (reloadDataBtn) {
+    reloadDataBtn.onclick = async () => {
+      const applyFreshData = (fresh) => {
+        if (!fresh) return;
+        treeData = fresh;
+        renderTree();
+        if (selectedId && findNode(treeData, selectedId)) renderDrawer();
+      };
+      if (dirHandle) {
+        try {
+          const fh = await dirHandle.getFileHandle('data.js');
+          const txt = await (await fh.getFile()).text();
+          const fakeWin = {};
+          new Function('window', txt)(fakeWin);
+          applyFreshData(fakeWin.NT_TREE_DATA);
+          return;
+        } catch (err) { console.warn('Reload data.js z dirHandle nieudany:', err); }
+      }
+      const oldTag = document.getElementById('nt-reload-data-script');
+      if (oldTag) oldTag.remove();
+      const s = document.createElement('script');
+      s.id = 'nt-reload-data-script';
+      s.src = 'data.js?v=' + Date.now();
+      s.onload = () => applyFreshData(window.NT_TREE_DATA);
+      document.head.appendChild(s);
+    };
+  }
   $('d-stars').querySelectorAll('[data-star]').forEach(btn => {
     btn.onclick = () => {
       const n = findNode(treeData, selectedId);
@@ -2547,6 +2649,11 @@
     if (pinnedIds.has(n.id)) meta.push('<span>przypięte</span>');
     if (shots > 0) meta.push('<span>' + BOARD_SHOT_ICON + ' ' + shots + '</span>');
     if (n.featureId) meta.push('<span>' + boardEsc(n.featureId) + '</span>');
+    if (n.status !== 'ok') {
+      meta.push('<button type="button" class="board-quick-ok" data-board-quick-ok="ok" data-id="' + boardEsc(n.id) + '" title="Oznacz jako Gotowe (ok)">✓</button>');
+    } else {
+      meta.push('<button type="button" class="board-quick-ok" data-board-quick-ok="wip" data-id="' + boardEsc(n.id) + '" title="Przywróć do W trakcie (wip)">↺</button>');
+    }
     return '<div class="board-card' + (n.id === selectedId ? ' selected' : '') + '" draggable="true" data-id="' + boardEsc(n.id) + '" style="--c:' + (STATUS_COLOR[n.status] || '#3d434e') + '">'
       + '<div class="board-card-title">' + boardEsc(n.label) + '</div>'
       + boardThumbHtml(n)
@@ -2600,6 +2707,18 @@
   (function bindBoardEvents() {
     const wrap = $('board-wrap');
     wrap.addEventListener('click', e => {
+      const quickOkBtn = e.target.closest('[data-board-quick-ok]');
+      if (quickOkBtn) {
+        const qNode = findNode(treeData, quickOkBtn.dataset.id);
+        if (qNode) {
+          qNode.status = quickOkBtn.dataset.boardQuickOk || 'ok';
+          qNode.updatedAt = new Date().toISOString().slice(0, 10);
+          renderTree();
+          if (selectedId === qNode.id) renderDrawer();
+          if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+        }
+        return;
+      }
       const starBtn = e.target.closest('[data-board-star]');
       if (starBtn) {
         const starNode = findNode(treeData, starBtn.dataset.id);
