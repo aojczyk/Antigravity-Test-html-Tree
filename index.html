@@ -35,12 +35,22 @@
     .app { display: flex; flex-direction: column; height: 100vh; }
 
     /* Top Toolbar */
-    .toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-      flex-wrap: wrap; z-index: 20;
+    .topbar {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+      z-index: 20;
     }
+    .tb-row-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tb-row-filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tb-row-filters .btn { padding: 3px 7px; font-size: 11px; }
     .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .view-switch {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
+    }
+    .view-switch .btn { border: none; background: transparent; padding: 4px 9px; border-radius: 5px; }
+    .view-switch .btn:hover { background: var(--surface-2); color: var(--text); }
+    .view-switch .btn.active { background: var(--accent); color: #fff; }
     .brand { font-weight: 600; font-size: 13px; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; margin-right: 6px; }
     .btn {
       display: inline-flex; align-items: center; gap: 5px;
@@ -79,6 +89,7 @@
     .dot-err { background: var(--err); }
     .dot-idea { background: var(--idea); }
     .dot-wip { background: var(--wip); box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.32); }
+    .dot-todo { background: #64748b; }
     .dot-test { background: var(--test); }
 
     /* Oś czasu (2 suwaki + wykres commitów + lista) */
@@ -410,13 +421,94 @@
   .board-add:hover, .board-add:focus-visible { opacity: 1; border-color: var(--accent); color: var(--text); }
   @media (hover: none) { .board-add { opacity: 0.5; border-color: var(--border); } }
   .board-empty { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  /* WIDOK KOKPITU (Wydania: v0.1-alpha / v0.2-beta / v1.0) */
+  .cockpit-wrap { display: none; flex: 1; min-width: 0; overflow: auto; background: var(--bg); padding: 14px 18px 28px; }
+  .cockpit-wrap.visible { display: block; }
+  .cockpit-header {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 14px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .cockpit-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cockpit-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .cockpit-tab:hover { color: var(--text); border-color: var(--border-strong); }
+  .cockpit-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cockpit-tab-cnt { font-size: 10.5px; opacity: 0.78; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+  .cockpit-progress-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cockpit-ver-name { font-weight: 600; font-size: 13px; color: var(--text); min-width: 96px; }
+  .cockpit-progress-track {
+    flex: 1; min-width: 140px; height: 8px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--border); overflow: hidden;
+  }
+  .cockpit-progress-fill { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.25s ease; }
+  .cockpit-progress-pct {
+    font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--text);
+    min-width: 38px; text-align: right;
+  }
+  .cockpit-progress-meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cockpit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .cockpit-grid { grid-template-columns: 1fr; } }
+  .cockpit-col {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .cockpit-col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    font-size: 12px; font-weight: 600; color: var(--text);
+  }
+  .cockpit-list { display: flex; flex-direction: column; }
+  .cockpit-row {
+    min-height: 32px; padding: 4px 10px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(44, 48, 56, 0.55); cursor: pointer;
+    transition: background 0.1s;
+  }
+  .cockpit-row:last-child { border-bottom: none; }
+  .cockpit-row:hover { background: var(--surface-2); }
+  .cockpit-row.selected { background: rgba(59, 130, 246, 0.14); outline: 1px solid rgba(59, 130, 246, 0.45); outline-offset: -1px; }
+  .cockpit-check {
+    width: 18px; height: 18px; flex-shrink: 0; border-radius: 4px;
+    border: 1px solid var(--border-strong); background: var(--bg); color: transparent;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+  }
+  .cockpit-check:hover { border-color: var(--ok); color: var(--ok); }
+  .cockpit-check.checked { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); color: var(--ok); }
+  .cockpit-title {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; color: var(--text);
+  }
+  .cockpit-row.is-done .cockpit-title { color: var(--muted); }
+  .cockpit-branch {
+    flex-shrink: 0; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 10.5px; color: var(--muted); background: var(--bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 6px;
+  }
+  .cockpit-ms-tag {
+    flex-shrink: 0; font-size: 10px; font-family: ui-monospace, monospace;
+    color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 4px; padding: 1px 5px;
+  }
+  .cockpit-stars { flex-shrink: 0; font-size: 10.5px; color: var(--gold); letter-spacing: 0.5px; }
+  .cockpit-assign-btn {
+    flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; border-radius: 4px;
+    border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .cockpit-assign-btn:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .cockpit-empty { padding: 22px 14px; text-align: center; color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
 <div class="app">
   <!-- TOP TOOLBAR -->
-  <div class="toolbar">
-    <div class="tb-group">
+  <div class="topbar">
+    <div class="tb-row-main">
       <div class="brand">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/>
@@ -424,18 +516,53 @@
         </svg>
         Antigravity-Test-html · Drzewo R&D
       </div>
-      <button class="btn active" id="btn-horiz" title="Układ poziomy">Poziome →</button>
-      <button class="btn" id="btn-vert" title="Układ pionowy">Pionowe ↓</button>
-      <button class="btn" id="btn-fit" title="Dopasuj drzewko do ekranu">Dopasuj</button>
-      <button class="btn" id="btn-expand-all">Rozwiń</button>
-      <button class="btn" id="btn-collapse-all">Zwiń</button>
-      <button class="btn" id="btn-view-board" title="Przełącz widok: Drzewo ⇄ Tablica (kolumny statusów)">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="8" rx="1"/></svg>
-        <span>Tablica</span>
-      </button>
+
+      <div class="view-switch" role="tablist" aria-label="Tryb widoku">
+        <button class="btn active" id="btn-view-tree" title="Widok drzewa (mapa węzłów)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12H12M12 12V6h4.5M12 12v6h4.5"/></svg>
+          <span>Drzewo</span>
+        </button>
+        <button class="btn" id="btn-view-board" title="Widok tablicy (kolumny statusów)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="8" rx="1"/></svg>
+          <span>Tablica</span>
+        </button>
+        <button class="btn" id="btn-view-cockpit" title="Widok kokpitu wydań (v0.1-alpha / v0.2-beta / v1.0)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Kokpit</span>
+        </button>
+      </div>
+
+      <div class="tb-group" id="tree-only-controls">
+        <button class="btn active" id="btn-horiz" title="Układ poziomy">Poziome →</button>
+        <button class="btn" id="btn-vert" title="Układ pionowy">Pionowe ↓</button>
+        <button class="btn" id="btn-fit" title="Dopasuj drzewko do ekranu">Dopasuj</button>
+        <button class="btn" id="btn-expand-all">Rozwiń</button>
+        <button class="btn" id="btn-collapse-all">Zwiń</button>
+      </div>
+
+      <div class="search-wrap">
+        <input type="text" id="search-input" class="search-input" placeholder="Szukaj frazy, ID, pliku..." />
+        <button id="search-clear" class="search-clear" title="Wyczyść wyszukiwanie (Esc)">✕</button>
+      </div>
+      <span id="search-count" style="font-size:11px; color:var(--muted); font-family:monospace; display:none;"></span>
+
+      <div class="tb-group" style="margin-left:auto;">
+        <button class="btn primary" id="btn-connect-dir" title="Podłącz folder Antigravity-Test-html-Tree/ aby czytać i zapisywać pliki .md oraz data.js bezpośrednio na dysku">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span id="connect-label">Folder</span>
+        </button>
+        <button class="btn" id="btn-reload-data" title="Przeładuj data.js z dysku bez gubienia pozycji/zoomu">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Odśwież
+        </button>
+        <button class="btn" id="btn-save-data" title="Zapisz zmiany do data.js">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Zapisz
+        </button>
+      </div>
     </div>
 
-    <div class="tb-group">
+    <div class="tb-row-filters" id="tb-row-filters">
       <button class="btn active" data-filter="all">Wszystkie</button>
       <button class="btn" data-filter="ok"><span class="dot dot-ok"></span>Gotowe</button>
       <button class="btn" data-filter="wip"><span class="dot dot-wip"></span>W trakcie</button>
@@ -458,26 +585,6 @@
       <button class="btn" data-filter="screens" id="btn-filter-screens" title="Pokaż tylko węzły z załączonym screenem">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
         <span>Ze screenem</span>
-      </button>
-      <div class="search-wrap">
-        <input type="text" id="search-input" class="search-input" placeholder="Szukaj frazy, ID, pliku..." />
-        <button id="search-clear" class="search-clear" title="Wyczyść wyszukiwanie (Esc)">✕</button>
-      </div>
-      <span id="search-count" style="font-size:11px; color:var(--muted); font-family:monospace; display:none;"></span>
-    </div>
-
-    <div class="tb-group">
-      <button class="btn primary" id="btn-connect-dir" title="Podłącz folder Antigravity-Test-html-Tree/ aby czytać i zapisywać pliki .md oraz data.js bezpośrednio na dysku">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span id="connect-label">Podłącz folder</span>
-      </button>
-      <button class="btn" id="btn-reload-data" title="Przeładuj data.js z dysku bez gubienia pozycji/zoomu">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        Odśwież
-      </button>
-      <button class="btn" id="btn-save-data" title="Zapisz zmiany do data.js">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Zapisz data.js
       </button>
     </div>
   </div>
@@ -513,6 +620,7 @@
   <!-- MAIN AREA -->
   <div class="main">
     <div class="board-wrap" id="board-wrap"></div>
+    <div class="cockpit-wrap" id="cockpit-wrap"></div>
     <div class="canvas-wrap" id="canvas-wrap">
       <svg id="tree-svg">
         <g id="viewport"></g>
@@ -551,6 +659,13 @@
           <button class="flag-pill" data-st="err"><span class="dot dot-err"></span>Problem</button>
           <button class="flag-pill" data-st="idea"><span class="dot dot-idea"></span>Pomysł</button>
           <button class="flag-pill" data-st="test"><span class="dot dot-test"></span>Test R&D</button>
+        </div>
+        <div class="flag-row" id="d-milestones">
+          <span style="font-size:11px; color:var(--muted); margin-right:2px;">Wersja:</span>
+          <button class="flag-pill" data-ms="">Brak</button>
+          <button class="flag-pill" data-ms="v0.1-alpha">v0.1-alpha</button>
+          <button class="flag-pill" data-ms="v0.2-beta">v0.2-beta</button>
+          <button class="flag-pill" data-ms="v1.0">v1.0</button>
         </div>
         <div class="tb-group" style="justify-content:space-between;">
           <div class="tb-group">
@@ -649,6 +764,11 @@
   <button class="ctx-item" data-act="star-1">Priorytet: ★ (Ważne)</button>
   <button class="ctx-item" data-act="star-0">Priorytet: Brak</button>
   <div class="ctx-sep"></div>
+  <button class="ctx-item" data-act="ms-v0.1-alpha">Wersja: v0.1-alpha</button>
+  <button class="ctx-item" data-act="ms-v0.2-beta">Wersja: v0.2-beta</button>
+  <button class="ctx-item" data-act="ms-v1.0">Wersja: v1.0</button>
+  <button class="ctx-item" data-act="ms-clear">Usuń z wersji</button>
+  <div class="ctx-sep"></div>
   <button class="ctx-item danger" data-act="delete">Usuń węzeł</button>
 </div>
 
@@ -731,13 +851,20 @@
   const STORAGE_KEY = 'nt_audit_tree_v1';
   const PINNED_KEY = 'nt_tree_pinned_v1';
   const STARS_KEY = 'nt_tree_stars_v1';
+  const VIEW_MODE_KEY = 'at_tree_view_mode_v1';
+  const MILESTONES_KEY = 'at_tree_milestones_v1';
+  const COCKPIT_TAB_KEY = 'at_tree_cockpit_tab_v1';
+  const MILESTONES = ['v0.1-alpha', 'v0.2-beta', 'v1.0'];
   let pinnedIds = new Set();
   let starsMap = {};
+  let milestonesMap = {};
   try {
     const savedPins = JSON.parse(localStorage.getItem(PINNED_KEY) || '[]');
     if (Array.isArray(savedPins)) pinnedIds = new Set(savedPins);
     const savedStars = JSON.parse(localStorage.getItem(STARS_KEY) || '{}');
     if (savedStars && typeof savedStars === 'object') starsMap = savedStars;
+    const savedMilestones = JSON.parse(localStorage.getItem(MILESTONES_KEY) || '{}');
+    if (savedMilestones && typeof savedMilestones === 'object') milestonesMap = savedMilestones;
   } catch (e) {}
   function savePins() {
     try { localStorage.setItem(PINNED_KEY, JSON.stringify([...pinnedIds])); } catch (e) {}
@@ -754,6 +881,21 @@
     if (v === 0) delete starsMap[node.id];
     else starsMap[node.id] = v;
     try { localStorage.setItem(STARS_KEY, JSON.stringify(starsMap)); } catch (e) {}
+    renderTree();
+    renderDrawer();
+  }
+  function getNodeMilestone(node) {
+    if (!node) return '';
+    if (typeof milestonesMap[node.id] === 'string') return milestonesMap[node.id];
+    return String(node.milestone || '');
+  }
+  function setNodeMilestone(node, val) {
+    if (!node) return;
+    const v = MILESTONES.includes(val) ? val : '';
+    node.milestone = v;
+    if (!v) delete milestonesMap[node.id];
+    else milestonesMap[node.id] = v;
+    try { localStorage.setItem(MILESTONES_KEY, JSON.stringify(milestonesMap)); } catch (e) {}
     renderTree();
     renderDrawer();
   }
@@ -1041,7 +1183,20 @@
   // Restore unsaved local edits if present and newer? Let's keep data.js as default source, with silent autosave backup.
   let layoutMode = 'horiz'; // 'horiz' | 'vert'
   let filterFlag = 'all';
-  let viewMode = 'tree'; // 'tree' | 'board'
+  let viewMode = (() => {
+    try {
+      const m = localStorage.getItem(VIEW_MODE_KEY);
+      if (m === 'tree' || m === 'board' || m === 'cockpit') return m;
+    } catch (e) {}
+    return 'tree';
+  })();
+  let cockpitTab = (() => {
+    try {
+      const t = localStorage.getItem(COCKPIT_TAB_KEY);
+      if (t === 'all' || MILESTONES.includes(t)) return t;
+    } catch (e) {}
+    return 'v0.1-alpha';
+  })();
   let boardShowDone = false;
   let boardDragId = null;
   let boardDragLane = null;
@@ -1059,8 +1214,8 @@
   let dirHandle = null;
   const pastedShotUrls = new Map(); // filename -> objectURL for immediate preview after Ctrl+V
 
-  const STATUS_COLOR = { ok: '#22c55e', wip: '#06b6d4', warn: '#f59e0b', err: '#ef4444', idea: '#60a5fa', test: '#c084fc' };
-  const STATUS_LABEL = { ok: 'Gotowe', wip: 'W trakcie', warn: 'Uwaga', err: 'Problem', idea: 'Pomysł', test: 'Test R&D' };
+  const STATUS_COLOR = { ok: '#22c55e', wip: '#06b6d4', warn: '#f59e0b', err: '#ef4444', idea: '#60a5fa', todo: '#64748b', test: '#c084fc' };
+  const STATUS_LABEL = { ok: 'Gotowe', wip: 'W trakcie', warn: 'Uwaga', err: 'Problem', idea: 'Pomysł', todo: 'Do zrobienia', test: 'Test R&D' };
 
   // --- HELPERS ---
   const $ = id => document.getElementById(id);
@@ -1290,7 +1445,7 @@
   }
 
   function syncTimelineUi() {
-    const active = filterFlag === 'range';
+    const active = filterFlag === 'range' && viewMode !== 'cockpit';
     $('timeline-bar').classList.toggle('visible', active);
     if (!active) return;
     initTimeline();
@@ -1525,11 +1680,23 @@
     }
   }
 
+  function selectNode(node) {
+    if (!node) return;
+    selectedId = node.id;
+    if (isFilteringActive()) expandAncestorsOf(selectedId);
+    editingNote = false;
+    $('drawer').classList.remove('hidden');
+    renderTree();
+    renderDrawer();
+  }
+
   function renderTree() {
     updateFilterCounts();
-    if (viewMode === 'board') { syncGuardianNodeState(); syncTimelineUi(); renderBoard(); return; }
     syncGuardianNodeState();
     syncTimelineUi();
+    if (viewMode !== 'tree') $('focus-bar').classList.remove('visible');
+    if (viewMode === 'board') { renderBoard(); return; }
+    if (viewMode === 'cockpit') { renderCockpit(); return; }
     const activeRoot = focusRootId ? (findNode(treeData, focusRootId) || treeData) : treeData;
     const { nodes, edges } = computeLayout(activeRoot);
 
@@ -1830,6 +1997,7 @@
   }
 
   function fitToScreen() {
+    if (viewMode !== 'tree') return;
     const activeRoot = focusRootId ? (findNode(treeData, focusRootId) || treeData) : treeData;
     const { nodes } = computeLayout(activeRoot);
     if (!nodes.length) return;
@@ -1912,6 +2080,10 @@
 
     $('d-flags').querySelectorAll('.flag-pill').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.st === node.status);
+    });
+    const curMs = getNodeMilestone(node);
+    $('d-milestones').querySelectorAll('[data-ms]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ms === curMs);
     });
 
     // AI Context fields + Schema Validator warning
@@ -2105,9 +2277,11 @@
     const m = $('ctx-menu');
     const clrBtn = $('ctx-clear-search');
     if (clrBtn) clrBtn.style.display = isFilteringActive() ? 'flex' : 'none';
-    m.style.left = Math.min(window.innerWidth - 220, x) + 'px';
-    m.style.top = Math.min(window.innerHeight - 360, y) + 'px';
     m.classList.add('visible');
+    const mw = m.offsetWidth || 220;
+    const mh = m.offsetHeight || 440;
+    m.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, x)) + 'px';
+    m.style.top = Math.max(8, Math.min(window.innerHeight - mh - 8, y)) + 'px';
   }
   function closeContextMenu() { $('ctx-menu').classList.remove('visible'); }
 
@@ -2141,6 +2315,10 @@
       if (selectedId === node.id) renderDrawer();
     } else if (act.startsWith('star-')) {
       setNodeStars(node, Number(act.replace('star-', '')));
+    } else if (act === 'ms-clear') {
+      setNodeMilestone(node, '');
+    } else if (act.startsWith('ms-')) {
+      setNodeMilestone(node, act.slice(3));
     } else if (act === 'delete') {
       deleteNode(node.id);
     }
@@ -2444,6 +2622,12 @@
     btn.onclick = () => {
       const n = findNode(treeData, selectedId);
       if (n) { n.status = btn.dataset.st; renderTree(); renderDrawer(); }
+    };
+  });
+  $('d-milestones').querySelectorAll('[data-ms]').forEach(btn => {
+    btn.onclick = () => {
+      const n = findNode(treeData, selectedId);
+      if (n) setNodeMilestone(n, btn.dataset.ms);
     };
   });
   $('d-toggle-md').onclick = () => {
@@ -2783,15 +2967,217 @@
     });
   })();
 
+  // --- WIDOK KOKPITU (Wydania: v0.1-alpha / v0.2-beta / v1.0) ---
+  const COCKPIT_STATUS_WEIGHT = { err: 0, warn: 1, wip: 2, todo: 3, idea: 4, test: 5 };
+  const COCKPIT_CHECK_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function matchesCockpitSearch(node) {
+    const rawQ = normalizeText(searchQuery.trim());
+    if (!rawQ) return true;
+    const tokens = rawQ.split(/\s+/).filter(Boolean);
+    const haystack = normalizeText([
+      node.label,
+      node.path,
+      node.note,
+      node.featureId,
+      node.chatId,
+      (node.mdFiles || []).join(' '),
+      (node.screenshots || []).join(' ')
+    ].join(' '));
+    return tokens.every(tok => haystack.includes(tok));
+  }
+
+  function collectCockpitItems() {
+    const items = [];
+    (treeData.children || []).forEach(branch => {
+      function walk(n, isTopBranch) {
+        items.push({ node: n, branchLabel: isTopBranch ? '' : branch.label });
+        (n.children || []).forEach(ch => walk(ch, false));
+      }
+      walk(branch, true);
+    });
+    return items;
+  }
+
+  function renderCockpitRow(item) {
+    const n = item.node;
+    const st = n.status || 'idea';
+    const isDone = st === 'ok';
+    const stars = getNodeStars(n);
+    const ms = getNodeMilestone(n);
+    const isSel = n.id === selectedId;
+    const starHtml = stars > 0 ? `<span class="cockpit-stars" title="Priorytet ${stars}">${'★'.repeat(stars)}</span>` : '';
+    const branchHtml = item.branchLabel ? `<span class="cockpit-branch" title="${boardEsc(item.branchLabel)}">${boardEsc(item.branchLabel)}</span>` : '';
+    const msBadgeHtml = (cockpitTab === 'all' && ms) ? `<span class="cockpit-ms-tag">${boardEsc(ms)}</span>` : '';
+    const alfaBtnHtml = (cockpitTab === 'all' && ms !== 'v0.1-alpha')
+      ? `<button type="button" class="cockpit-assign-btn" data-cockpit-alfa="${boardEsc(n.id)}" title="Przypisz do wersji v0.1-alpha">+ Alfa</button>`
+      : '';
+    return `<div class="cockpit-row${isSel ? ' selected' : ''}${isDone ? ' is-done' : ''}" data-id="${boardEsc(n.id)}">`
+      + `<button type="button" class="cockpit-check${isDone ? ' checked' : ''}" data-cockpit-toggle="${boardEsc(n.id)}" title="${isDone ? 'Przywróć do W trakcie (wip)' : 'Oznacz jako Gotowe (ok)'}">${COCKPIT_CHECK_SVG}</button>`
+      + `<span class="dot dot-${boardEsc(st)}" title="${boardEsc(STATUS_LABEL[st] || st)}"></span>`
+      + `<span class="cockpit-title" title="${boardEsc(n.label)}">${boardEsc(n.label)}</span>`
+      + branchHtml
+      + msBadgeHtml
+      + starHtml
+      + alfaBtnHtml
+      + `</div>`;
+  }
+
+  function renderCockpit() {
+    const wrap = $('cockpit-wrap');
+    if (!wrap) return;
+    const prevTop = wrap.scrollTop;
+
+    const allItems = collectCockpitItems();
+    const counts = { 'v0.1-alpha': 0, 'v0.2-beta': 0, 'v1.0': 0, all: allItems.length };
+    allItems.forEach(it => {
+      const ms = getNodeMilestone(it.node);
+      if (Object.prototype.hasOwnProperty.call(counts, ms)) counts[ms]++;
+    });
+
+    const filtered = allItems.filter(it => {
+      if (!matchesCockpitSearch(it.node)) return false;
+      if (cockpitTab === 'all') return true;
+      return getNodeMilestone(it.node) === cockpitTab;
+    });
+
+    // Update search counter badge when searching in cockpit
+    const countEl = $('search-count');
+    if (searchQuery.trim() !== '') {
+      countEl.textContent = filtered.length === 0 ? '0 wyn.' : `${filtered.length} wyn.`;
+      countEl.style.color = filtered.length === 0 ? 'var(--err)' : 'var(--ok)';
+      countEl.style.display = 'inline';
+    } else {
+      countEl.style.display = 'none';
+    }
+
+    const todoList = filtered.filter(it => it.node.status !== 'ok').sort((a, b) => {
+      const sa = getNodeStars(a.node), sb = getNodeStars(b.node);
+      if (sb !== sa) return sb - sa;
+      const wa = Object.prototype.hasOwnProperty.call(COCKPIT_STATUS_WEIGHT, a.node.status) ? COCKPIT_STATUS_WEIGHT[a.node.status] : 9;
+      const wb = Object.prototype.hasOwnProperty.call(COCKPIT_STATUS_WEIGHT, b.node.status) ? COCKPIT_STATUS_WEIGHT[b.node.status] : 9;
+      if (wa !== wb) return wa - wb;
+      return (a.node.label || '').localeCompare(b.node.label || '', 'pl');
+    });
+    const doneList = filtered.filter(it => it.node.status === 'ok');
+
+    const total = filtered.length;
+    const pct = total > 0 ? Math.round((doneList.length / total) * 100) : 0;
+    const verTitle = cockpitTab === 'all' ? 'Wszystkie (przypisz)' : cockpitTab;
+
+    const tabsSpec = [
+      { key: 'v0.1-alpha', label: 'v0.1-alpha' },
+      { key: 'v0.2-beta', label: 'v0.2-beta' },
+      { key: 'v1.0', label: 'v1.0' },
+      { key: 'all', label: 'Wszystkie (przypisz)' }
+    ];
+    const tabsHtml = tabsSpec.map(t =>
+      `<button type="button" class="cockpit-tab${cockpitTab === t.key ? ' active' : ''}" data-cockpit-tab="${t.key}">`
+      + `<span>${t.label}</span><span class="cockpit-tab-cnt">${counts[t.key] || 0}</span></button>`
+    ).join('');
+
+    const headerHtml = `<div class="cockpit-header">`
+      + `<div class="cockpit-tabs">${tabsHtml}</div>`
+      + `<div class="cockpit-progress-row">`
+      + `<span class="cockpit-ver-name">${boardEsc(verTitle)}</span>`
+      + `<div class="cockpit-progress-track"><div class="cockpit-progress-fill" style="width:${pct}%"></div></div>`
+      + `<span class="cockpit-progress-pct">${pct}%</span>`
+      + `<span class="cockpit-progress-meta">${doneList.length} gotowe · ${todoList.length} brakuje</span>`
+      + `</div></div>`;
+
+    const leftEmptyMsg = cockpitTab === 'all'
+      ? 'Wszystkie zadania są gotowe lub brak wyników wyszukiwania.'
+      : `Brak otwartych zadań w ${cockpitTab}. Przejdź do „Wszystkie (przypisz)” lub użyj menu PPM/Drawera, aby dodać węzły.`;
+    const rightEmptyMsg = `Brak ukończonych zadań w tym widoku.`;
+
+    const gridHtml = `<div class="cockpit-grid">`
+      + `<section class="cockpit-col">`
+      + `<div class="cockpit-col-head"><span>Brakuje (${todoList.length})</span><span class="cockpit-tab-cnt">priorytet 3★ → 0</span></div>`
+      + `<div class="cockpit-list">${todoList.length ? todoList.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(leftEmptyMsg)}</div>`}</div>`
+      + `</section>`
+      + `<section class="cockpit-col">`
+      + `<div class="cockpit-col-head"><span>Gotowe (${doneList.length})</span><span class="cockpit-tab-cnt">${pct}%</span></div>`
+      + `<div class="cockpit-list">${doneList.length ? doneList.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(rightEmptyMsg)}</div>`}</div>`
+      + `</section>`
+      + `</div>`;
+
+    wrap.innerHTML = headerHtml + gridHtml;
+    wrap.scrollTop = prevTop;
+  }
+
+  (function bindCockpitEvents() {
+    const wrap = $('cockpit-wrap');
+    if (!wrap) return;
+    wrap.addEventListener('click', e => {
+      const tabBtn = e.target.closest('[data-cockpit-tab]');
+      if (tabBtn) {
+        cockpitTab = tabBtn.dataset.cockpitTab;
+        try { localStorage.setItem(COCKPIT_TAB_KEY, cockpitTab); } catch (err) {}
+        renderCockpit();
+        return;
+      }
+      const toggleBtn = e.target.closest('[data-cockpit-toggle]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        const node = findNode(treeData, toggleBtn.dataset.cockpitToggle);
+        if (node) {
+          node.status = node.status === 'ok' ? 'wip' : 'ok';
+          node.updatedAt = new Date().toISOString().slice(0, 10);
+          renderTree();
+          if (selectedId === node.id) renderDrawer();
+        }
+        return;
+      }
+      const alfaBtn = e.target.closest('[data-cockpit-alfa]');
+      if (alfaBtn) {
+        e.stopPropagation();
+        const node = findNode(treeData, alfaBtn.dataset.cockpitAlfa);
+        if (node) {
+          setNodeMilestone(node, 'v0.1-alpha');
+          showToast(`Przypisano „${node.label}” do v0.1-alpha`);
+        }
+        return;
+      }
+      const row = e.target.closest('.cockpit-row[data-id]');
+      if (row) {
+        const node = findNode(treeData, row.dataset.id);
+        if (node) selectNode(node);
+      }
+    });
+    wrap.addEventListener('dblclick', e => {
+      if (e.target.closest('button')) return;
+      const row = e.target.closest('.cockpit-row[data-id]');
+      const node = row && findNode(treeData, row.dataset.id);
+      if (node) openNodeBigModal(node);
+    });
+    wrap.addEventListener('contextmenu', e => {
+      const row = e.target.closest('.cockpit-row[data-id]');
+      if (!row) return;
+      e.preventDefault();
+      e.stopPropagation();
+      ctxTargetId = row.dataset.id;
+      openContextMenu(e.clientX, e.clientY);
+    });
+  })();
+
   function setViewMode(mode) {
+    if (mode !== 'tree' && mode !== 'board' && mode !== 'cockpit') mode = 'tree';
     viewMode = mode;
+    try { localStorage.setItem(VIEW_MODE_KEY, mode); } catch (e) {}
+    $('btn-view-tree').classList.toggle('active', mode === 'tree');
     $('btn-view-board').classList.toggle('active', mode === 'board');
-    $('canvas-wrap').style.display = mode === 'board' ? 'none' : '';
+    $('btn-view-cockpit').classList.toggle('active', mode === 'cockpit');
+    $('tree-only-controls').style.display = mode === 'tree' ? '' : 'none';
+    $('tb-row-filters').style.display = mode === 'cockpit' ? 'none' : '';
+    $('canvas-wrap').style.display = mode === 'tree' ? '' : 'none';
     $('board-wrap').classList.toggle('visible', mode === 'board');
+    $('cockpit-wrap').classList.toggle('visible', mode === 'cockpit');
     renderTree();
     if (mode === 'tree') fitToScreen();
   }
-  $('btn-view-board').onclick = () => setViewMode(viewMode === 'board' ? 'tree' : 'board');
+  $('btn-view-tree').onclick = () => setViewMode('tree');
+  $('btn-view-board').onclick = () => setViewMode('board');
+  $('btn-view-cockpit').onclick = () => setViewMode('cockpit');
 
   // --- OŚ CZASU: zdarzenia ---
   let tlRaf = 0;
@@ -3022,7 +3408,7 @@
   };
 
   // --- INIT ---
-  renderTree();
+  setViewMode(viewMode);
   renderDrawer();
   requestAnimationFrame(fitToScreen);
 
