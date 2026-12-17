@@ -341,9 +341,17 @@
     .toast {
       position: fixed; bottom: 16px; right: 16px; background: #1e293b; border: 1px solid var(--accent);
       color: #e2e8f0; padding: 8px 12px; border-radius: 7px; font-size: 12px;
+      display: flex; align-items: center; gap: 10px; max-width: min(460px, calc(100vw - 32px));
       opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 300;
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; pointer-events: auto; }
+    .toast-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast-undo-btn {
+      background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+      border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      flex-shrink: 0; transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .toast-undo-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     /* Hover Tooltip Card for Tree Nodes */
     .node-tooltip {
@@ -480,11 +488,29 @@
   }
   .cockpit-check:hover { border-color: var(--ok); color: var(--ok); }
   .cockpit-check.checked { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); color: var(--ok); }
+  .cockpit-row-main {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  }
   .cockpit-title {
     flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 12px; color: var(--text);
   }
+  .cockpit-row-main .cockpit-title { flex: 0 1 auto; }
   .cockpit-row.is-done .cockpit-title { color: var(--muted); }
+  .cockpit-pending-ai {
+    font-size: 10px; line-height: 1.2; color: var(--muted);
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-radius: 4px; padding: 1px 6px; flex-shrink: 0; white-space: nowrap;
+  }
+  .cockpit-row.pending-ai:not(.selected):not(:hover) { background: rgba(255, 255, 255, 0.02); }
+  .cockpit-row.pending-ai .cockpit-check.checked {
+    border-color: var(--border-strong); background: var(--surface-2); color: var(--text);
+  }
+  @keyframes cockpitJustMoved {
+    0% { background: rgba(255, 255, 255, 0.12); }
+    100% { background: transparent; }
+  }
+  .cockpit-row.just-moved { animation: cockpitJustMoved 1.5s ease-out; }
   .cockpit-branch {
     flex-shrink: 0; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 10.5px; color: var(--muted); background: var(--bg); border: 1px solid var(--border);
@@ -495,7 +521,15 @@
     color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3);
     border-radius: 4px; padding: 1px 5px;
   }
-  .cockpit-stars { flex-shrink: 0; font-size: 10.5px; color: var(--gold); letter-spacing: 0.5px; }
+  .cockpit-stars {
+    flex-shrink: 0; width: 44px; display: inline-flex; align-items: center; gap: 1px;
+  }
+  .cockpit-star-btn {
+    background: none; border: none; padding: 1px; margin: 0;
+    color: #3d434e; font-size: 12px; line-height: 1; cursor: pointer;
+    transition: color 0.1s;
+  }
+  .cockpit-star-btn.on, .cockpit-star-btn:hover { color: #eab308; }
   .cockpit-assign-btn {
     flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; border-radius: 4px;
     border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); cursor: pointer;
@@ -853,11 +887,13 @@
   const STARS_KEY = 'nt_tree_stars_v1';
   const VIEW_MODE_KEY = 'at_tree_view_mode_v1';
   const MILESTONES_KEY = 'at_tree_milestones_v1';
+  const USER_DONE_KEY = 'at_tree_user_done_v1';
   const COCKPIT_TAB_KEY = 'at_tree_cockpit_tab_v1';
   const MILESTONES = ['v0.1-alpha', 'v0.2-beta', 'v1.0'];
   let pinnedIds = new Set();
   let starsMap = {};
   let milestonesMap = {};
+  let userDoneMap = {};
   try {
     const savedPins = JSON.parse(localStorage.getItem(PINNED_KEY) || '[]');
     if (Array.isArray(savedPins)) pinnedIds = new Set(savedPins);
@@ -865,21 +901,25 @@
     if (savedStars && typeof savedStars === 'object') starsMap = savedStars;
     const savedMilestones = JSON.parse(localStorage.getItem(MILESTONES_KEY) || '{}');
     if (savedMilestones && typeof savedMilestones === 'object') milestonesMap = savedMilestones;
+    const savedUserDone = JSON.parse(localStorage.getItem(USER_DONE_KEY) || '{}');
+    if (savedUserDone && typeof savedUserDone === 'object') userDoneMap = savedUserDone;
   } catch (e) {}
   function savePins() {
     try { localStorage.setItem(PINNED_KEY, JSON.stringify([...pinnedIds])); } catch (e) {}
   }
   function getNodeStars(node) {
     if (!node) return 0;
-    if (typeof starsMap[node.id] === 'number') return starsMap[node.id];
+    if (Object.prototype.hasOwnProperty.call(starsMap, node.id) && typeof starsMap[node.id] === 'number') {
+      return starsMap[node.id];
+    }
     return Number(node.stars || 0);
   }
   function setNodeStars(node, val) {
     if (!node) return;
     const v = Math.max(0, Math.min(3, Number(val) || 0));
-    node.stars = v;
-    if (v === 0) delete starsMap[node.id];
-    else starsMap[node.id] = v;
+    if (v === 0) delete node.stars;
+    else node.stars = v;
+    starsMap[node.id] = v;
     try { localStorage.setItem(STARS_KEY, JSON.stringify(starsMap)); } catch (e) {}
     renderTree();
     renderDrawer();
@@ -899,6 +939,69 @@
     renderTree();
     renderDrawer();
   }
+  function applyMilestoneOverrides(root) {
+    (function walk(n) {
+      if (!n) return;
+      if (Object.prototype.hasOwnProperty.call(milestonesMap, n.id)) {
+        const v = milestonesMap[n.id];
+        if (MILESTONES.includes(v)) n.milestone = v;
+        else delete n.milestone;
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+  }
+  function applyStarsOverrides(root) {
+    (function walk(n) {
+      if (!n) return;
+      if (Object.prototype.hasOwnProperty.call(starsMap, n.id) && typeof starsMap[n.id] === 'number') {
+        const v = Math.max(0, Math.min(3, Number(starsMap[n.id]) || 0));
+        if (v === 0) delete n.stars;
+        else n.stars = v;
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+  }
+  function isNodeUserDone(node) {
+    if (!node || node.status === 'ok') return false;
+    return Object.prototype.hasOwnProperty.call(userDoneMap, node.id)
+      ? Boolean(userDoneMap[node.id])
+      : Boolean(node.userDone);
+  }
+  function isNodeCockpitDone(node) {
+    return Boolean(node && (node.status === 'ok' || isNodeUserDone(node)));
+  }
+  function setNodeUserDone(node, val) {
+    if (!node || node.status === 'ok') return;
+    const v = Boolean(val);
+    if (v) {
+      node.userDone = true;
+      userDoneMap[node.id] = true;
+    } else {
+      delete node.userDone;
+      userDoneMap[node.id] = false;
+    }
+    try { localStorage.setItem(USER_DONE_KEY, JSON.stringify(userDoneMap)); } catch (e) {}
+  }
+  function applyUserDoneOverrides(root) {
+    let changed = false;
+    (function walk(n) {
+      if (!n) return;
+      if (n.status === 'ok') {
+        if (Object.prototype.hasOwnProperty.call(n, 'userDone')) delete n.userDone;
+        if (Object.prototype.hasOwnProperty.call(userDoneMap, n.id)) {
+          delete userDoneMap[n.id];
+          changed = true;
+        }
+      } else if (Object.prototype.hasOwnProperty.call(userDoneMap, n.id)) {
+        if (userDoneMap[n.id]) n.userDone = true;
+        else delete n.userDone;
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+    if (changed) {
+      try { localStorage.setItem(USER_DONE_KEY, JSON.stringify(userDoneMap)); } catch (e) {}
+    }
+  }
   function countStarredNodes(node) {
     if (!node) return 0;
     let c = getNodeStars(node) > 0 ? 1 : 0;
@@ -906,6 +1009,9 @@
     return c;
   }
   let treeData = JSON.parse(JSON.stringify(window.NT_TREE_DATA || { id: 'root', label: 'Antigravity-Test-html', status: 'ok', expanded: true, note: '', mdFiles: [], screenshots: [], children: [] }));
+  applyMilestoneOverrides(treeData);
+  applyStarsOverrides(treeData);
+  applyUserDoneOverrides(treeData);
 
   // --- CICHY STRAŻNIK DRZEWKA (8h cykl + klepsydra + pasek postępu) ---
   const GUARDIAN_CYCLE_HOURS = 8;
@@ -1197,6 +1303,15 @@
     } catch (e) {}
     return 'v0.1-alpha';
   })();
+  let lastCockpitMovedId = null;
+  let lastCockpitMovedTm = null;
+  function markCockpitMoved(id) {
+    lastCockpitMovedId = id;
+    clearTimeout(lastCockpitMovedTm);
+    lastCockpitMovedTm = setTimeout(() => {
+      if (lastCockpitMovedId === id) lastCockpitMovedId = null;
+    }, 1800);
+  }
   let boardShowDone = false;
   let boardDragId = null;
   let boardDragLane = null;
@@ -1256,12 +1371,32 @@
     cb();
   }
 
-  function showToast(msg) {
+  function showToast(msg, opts) {
     const t = $('toast');
-    t.textContent = msg;
+    t.innerHTML = '';
+    const span = document.createElement('span');
+    span.className = 'toast-msg';
+    span.textContent = msg;
+    t.appendChild(span);
+
+    const hasUndo = opts && typeof opts.onUndo === 'function';
+    if (hasUndo) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo-btn';
+      btn.textContent = opts.undoLabel || 'Cofnij';
+      btn.onclick = () => {
+        clearTimeout(showToast._tm);
+        t.classList.remove('show');
+        opts.onUndo();
+      };
+      t.appendChild(btn);
+    }
+
     t.classList.add('show');
     clearTimeout(showToast._tm);
-    showToast._tm = setTimeout(() => t.classList.remove('show'), 2600);
+    const dur = (opts && typeof opts.duration === 'number') ? opts.duration : (hasUndo ? 6000 : 2600);
+    showToast._tm = setTimeout(() => t.classList.remove('show'), dur);
   }
 
   function findNode(node, id) {
@@ -2684,6 +2819,9 @@
       const applyFreshData = (fresh) => {
         if (!fresh) return;
         treeData = fresh;
+        applyMilestoneOverrides(treeData);
+        applyStarsOverrides(treeData);
+        applyUserDoneOverrides(treeData);
         renderTree();
         if (selectedId && findNode(treeData, selectedId)) renderDrawer();
       };
@@ -3002,20 +3140,40 @@
   function renderCockpitRow(item) {
     const n = item.node;
     const st = n.status || 'idea';
-    const isDone = st === 'ok';
+    const isDone = isNodeCockpitDone(n);
+    const isPendingAi = isDone && isNodeUserDone(n);
     const stars = getNodeStars(n);
     const ms = getNodeMilestone(n);
     const isSel = n.id === selectedId;
-    const starHtml = stars > 0 ? `<span class="cockpit-stars" title="Priorytet ${stars}">${'★'.repeat(stars)}</span>` : '';
+    const idEsc = boardEsc(n.id);
+    const starHtml = `<span class="cockpit-stars" data-cockpit-stars-id="${idEsc}">`
+      + [1, 2, 3].map(sv =>
+        `<button type="button" class="cockpit-star-btn${sv <= stars ? ' on' : ''}" data-cockpit-star="${sv}" data-id="${idEsc}" title="Priorytet ${sv}★ (ponowny klik = 0)">★</button>`
+      ).join('')
+      + `</span>`;
     const branchHtml = item.branchLabel ? `<span class="cockpit-branch" title="${boardEsc(item.branchLabel)}">${boardEsc(item.branchLabel)}</span>` : '';
     const msBadgeHtml = (cockpitTab === 'all' && ms) ? `<span class="cockpit-ms-tag">${boardEsc(ms)}</span>` : '';
     const alfaBtnHtml = (cockpitTab === 'all' && ms !== 'v0.1-alpha')
       ? `<button type="button" class="cockpit-assign-btn" data-cockpit-alfa="${boardEsc(n.id)}" title="Przypisz do wersji v0.1-alpha">+ Alfa</button>`
       : '';
-    return `<div class="cockpit-row${isSel ? ' selected' : ''}${isDone ? ' is-done' : ''}" data-id="${boardEsc(n.id)}">`
-      + `<button type="button" class="cockpit-check${isDone ? ' checked' : ''}" data-cockpit-toggle="${boardEsc(n.id)}" title="${isDone ? 'Przywróć do W trakcie (wip)' : 'Oznacz jako Gotowe (ok)'}">${COCKPIT_CHECK_SVG}</button>`
+    const pendingHtml = isPendingAi ? `<span class="cockpit-pending-ai">Czeka na AI</span>` : '';
+    const toggleTitle = isDone
+      ? (isPendingAi ? 'Przywróć do Brakuje' : 'Przywróć do W trakcie (wip)')
+      : 'Oznacz jako Gotowe (czeka na AI)';
+    const rowClasses = [
+      'cockpit-row',
+      isSel ? 'selected' : '',
+      isDone ? 'is-done' : '',
+      isPendingAi ? 'pending-ai' : '',
+      lastCockpitMovedId === n.id ? 'just-moved' : ''
+    ].filter(Boolean).join(' ');
+    return `<div class="${rowClasses}" data-id="${boardEsc(n.id)}">`
+      + `<button type="button" class="cockpit-check${isDone ? ' checked' : ''}" data-cockpit-toggle="${boardEsc(n.id)}" title="${toggleTitle}">${COCKPIT_CHECK_SVG}</button>`
       + `<span class="dot dot-${boardEsc(st)}" title="${boardEsc(STATUS_LABEL[st] || st)}"></span>`
+      + `<span class="cockpit-row-main">`
       + `<span class="cockpit-title" title="${boardEsc(n.label)}">${boardEsc(n.label)}</span>`
+      + pendingHtml
+      + `</span>`
       + branchHtml
       + msBadgeHtml
       + starHtml
@@ -3051,7 +3209,7 @@
       countEl.style.display = 'none';
     }
 
-    const todoList = filtered.filter(it => it.node.status !== 'ok').sort((a, b) => {
+    const missing = filtered.filter(it => !isNodeCockpitDone(it.node)).sort((a, b) => {
       const sa = getNodeStars(a.node), sb = getNodeStars(b.node);
       if (sb !== sa) return sb - sa;
       const wa = Object.prototype.hasOwnProperty.call(COCKPIT_STATUS_WEIGHT, a.node.status) ? COCKPIT_STATUS_WEIGHT[a.node.status] : 9;
@@ -3059,10 +3217,14 @@
       if (wa !== wb) return wa - wb;
       return (a.node.label || '').localeCompare(b.node.label || '', 'pl');
     });
-    const doneList = filtered.filter(it => it.node.status === 'ok');
+    const done = filtered.filter(it => isNodeCockpitDone(it.node)).sort((a, b) => {
+      const ua = isNodeUserDone(a.node) ? 0 : 1;
+      const ub = isNodeUserDone(b.node) ? 0 : 1;
+      return ua - ub;
+    });
 
     const total = filtered.length;
-    const pct = total > 0 ? Math.round((doneList.length / total) * 100) : 0;
+    const pct = total > 0 ? Math.round((done.length / total) * 100) : 0;
     const verTitle = cockpitTab === 'all' ? 'Wszystkie (przypisz)' : cockpitTab;
 
     const tabsSpec = [
@@ -3082,7 +3244,7 @@
       + `<span class="cockpit-ver-name">${boardEsc(verTitle)}</span>`
       + `<div class="cockpit-progress-track"><div class="cockpit-progress-fill" style="width:${pct}%"></div></div>`
       + `<span class="cockpit-progress-pct">${pct}%</span>`
-      + `<span class="cockpit-progress-meta">${doneList.length} gotowe · ${todoList.length} brakuje</span>`
+      + `<span class="cockpit-progress-meta">${done.length} gotowe · ${missing.length} brakuje</span>`
       + `</div></div>`;
 
     const leftEmptyMsg = cockpitTab === 'all'
@@ -3092,12 +3254,12 @@
 
     const gridHtml = `<div class="cockpit-grid">`
       + `<section class="cockpit-col">`
-      + `<div class="cockpit-col-head"><span>Brakuje (${todoList.length})</span><span class="cockpit-tab-cnt">priorytet 3★ → 0</span></div>`
-      + `<div class="cockpit-list">${todoList.length ? todoList.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(leftEmptyMsg)}</div>`}</div>`
+      + `<div class="cockpit-col-head"><span>Brakuje (${missing.length})</span><span class="cockpit-tab-cnt">priorytet 3★ → 0</span></div>`
+      + `<div class="cockpit-list">${missing.length ? missing.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(leftEmptyMsg)}</div>`}</div>`
       + `</section>`
       + `<section class="cockpit-col">`
-      + `<div class="cockpit-col-head"><span>Gotowe (${doneList.length})</span><span class="cockpit-tab-cnt">${pct}%</span></div>`
-      + `<div class="cockpit-list">${doneList.length ? doneList.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(rightEmptyMsg)}</div>`}</div>`
+      + `<div class="cockpit-col-head"><span>Gotowe (${done.length})</span><span class="cockpit-tab-cnt">${pct}%</span></div>`
+      + `<div class="cockpit-list">${done.length ? done.map(renderCockpitRow).join('') : `<div class="cockpit-empty">${boardEsc(rightEmptyMsg)}</div>`}</div>`
       + `</section>`
       + `</div>`;
 
@@ -3121,11 +3283,55 @@
         e.stopPropagation();
         const node = findNode(treeData, toggleBtn.dataset.cockpitToggle);
         if (node) {
-          node.status = node.status === 'ok' ? 'wip' : 'ok';
-          node.updatedAt = new Date().toISOString().slice(0, 10);
-          renderTree();
-          if (selectedId === node.id) renderDrawer();
+          if (node.status === 'ok') {
+            const prevStatus = 'ok';
+            const prevUpdatedAt = node.updatedAt;
+            node.status = 'wip';
+            node.updatedAt = new Date().toISOString().slice(0, 10);
+            markCockpitMoved(node.id);
+            renderTree();
+            if (selectedId === node.id) renderDrawer();
+            showToast(`Przywrócono do Brakuje: ${node.label}`, {
+              undoLabel: 'Cofnij',
+              onUndo: () => {
+                node.status = prevStatus;
+                if (prevUpdatedAt === undefined) delete node.updatedAt;
+                else node.updatedAt = prevUpdatedAt;
+                markCockpitMoved(node.id);
+                renderTree();
+                if (selectedId === node.id) renderDrawer();
+              }
+            });
+          } else {
+            const prevVal = isNodeUserDone(node);
+            const nextVal = !prevVal;
+            setNodeUserDone(node, nextVal);
+            markCockpitMoved(node.id);
+            renderTree();
+            if (selectedId === node.id) renderDrawer();
+            showToast(
+              nextVal ? `Oznaczono jako gotowe (czeka na AI): ${node.label}` : `Przywrócono do Brakuje: ${node.label}`,
+              {
+                undoLabel: 'Cofnij',
+                onUndo: () => {
+                  if (node.status === 'ok') return;
+                  setNodeUserDone(node, prevVal);
+                  markCockpitMoved(node.id);
+                  renderTree();
+                  if (selectedId === node.id) renderDrawer();
+                }
+              }
+            );
+          }
         }
+        return;
+      }
+      const starBtn = e.target.closest('[data-cockpit-star]');
+      if (starBtn) {
+        e.stopPropagation();
+        const node = findNode(treeData, starBtn.dataset.id);
+        const v = Number(starBtn.dataset.cockpitStar);
+        if (node) setNodeStars(node, getNodeStars(node) === v ? 0 : v);
         return;
       }
       const alfaBtn = e.target.closest('[data-cockpit-alfa]');
@@ -3145,7 +3351,7 @@
       }
     });
     wrap.addEventListener('dblclick', e => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button, [data-cockpit-star]')) return;
       const row = e.target.closest('.cockpit-row[data-id]');
       const node = row && findNode(treeData, row.dataset.id);
       if (node) openNodeBigModal(node);
