@@ -387,6 +387,18 @@
       border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 5px; padding: 5px 8px;
     }
     .ai-warn.visible { display: block; }
+    /* Copy actions for AI context (3 buttons in one row) */
+    .ai-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ai-actions .btn { flex: 1 1 auto; justify-content: center; padding: 3px 6px; font-size: 11px; }
+    .btn.copied { color: var(--ok); border-color: var(--ok); }
+    .ai-footer-lbl { font-size: 10.5px; color: var(--muted); }
+    .ai-footer-input {
+      width: 100%; min-height: 44px; resize: vertical; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      color: var(--text); outline: none;
+    }
+    .ai-footer-input:focus { border-color: var(--accent); }
     .form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .form-field label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
     .form-field .req { color: var(--err); }
@@ -670,9 +682,6 @@
         <div class="drawer-title-row">
           <span class="dot" id="d-status-dot"></span>
           <input type="text" id="d-title" class="drawer-title-input" placeholder="Nazwa węzła" />
-          <button class="icon-btn" id="d-btn-copy-ai" title="Kopiuj gotowy kontekst węzła dla AI (Antigravity)" style="padding:4px 6px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
           <button class="icon-btn" id="d-btn-pin" title="Przypnij / Odepnij węzeł na planszy" style="padding:4px 6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-2-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-2 2-2z"/></svg>
           </button>
@@ -720,7 +729,6 @@
         <div>
           <div class="section-head">
             <span>Dane dla AI (Kontekst)</span>
-            <button class="btn" id="btn-copy-ai-block" style="padding:2px 7px; font-size:11px;" title="Kopiuj pełny blok kontekstu (ID + wątek + plik) do wklejenia w czacie AI">Kopiuj blok dla AI</button>
           </div>
           <div class="ai-box">
             <div class="ai-warn" id="d-ai-warn">Brakuje ID funkcji lub ID wątku AI — uzupełnij, aby w przyszłości łatwo odnaleźć kontekst.</div>
@@ -735,6 +743,13 @@
               <input type="text" id="d-chat-id" class="ai-input" placeholder="UUID rozmowy (np. 367f9a42-...)" />
               <button class="copy-btn" id="btn-copy-cid" title="Kopiuj ID wątku konwersacji"></button>
             </div>
+            <div class="ai-actions">
+              <button class="btn" id="btn-copy-link" title="Kopiuj sam link / identyfikator zgłoszenia (plik źródłowy lub ID węzła)">Kopiuj link</button>
+              <button class="btn" id="btn-copy-full" title="Kopiuj pełny blok zgłoszenia (tytuł, id, featureId, status, path, screeny, cała notatka)">Kopiuj całość + screeny</button>
+              <button class="btn" id="btn-copy-ds" title="Kopiuj pełny blok zgłoszenia + globalną stopkę dla DeepSeek">Kopiuj dla DeepSeek</button>
+            </div>
+            <div class="ai-footer-lbl" title="Wspólna dla wszystkich zgłoszeń — zapisywana w localStorage (dsFooterTemplate)">Stopka dla DeepSeek (globalna):</div>
+            <textarea id="d-ds-footer" class="ai-footer-input" rows="2" spellcheck="false" placeholder="Treść doklejana przez „Kopiuj dla DeepSeek” (wspólna dla wszystkich zgłoszeń)"></textarea>
           </div>
         </div>
 
@@ -1338,18 +1353,30 @@
   const COPY_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const CHECK_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
-  function copyText(text, btnEl) {
+  function copyText(text, btnEl, toastLabel) {
     if (!text) return;
+    const isIconBtn = !!(btnEl && btnEl.classList.contains('copy-btn'));
     const done = () => {
-      showToast('Skopiowano: ' + text);
+      showToast(toastLabel ? ('Skopiowano: ' + toastLabel) : ('Skopiowano: ' + text));
       if (btnEl) {
-        btnEl.innerHTML = CHECK_ICON_SVG;
-        btnEl.classList.add('copied');
         clearTimeout(btnEl._copyTm);
-        btnEl._copyTm = setTimeout(() => {
-          btnEl.innerHTML = COPY_ICON_SVG;
-          btnEl.classList.remove('copied');
-        }, 1200);
+        if (isIconBtn) {
+          btnEl.innerHTML = CHECK_ICON_SVG;
+          btnEl.classList.add('copied');
+          btnEl._copyTm = setTimeout(() => {
+            btnEl.innerHTML = COPY_ICON_SVG;
+            btnEl.classList.remove('copied');
+          }, 1200);
+        } else {
+          if (btnEl._origLabel == null) btnEl._origLabel = btnEl.textContent;
+          btnEl.textContent = '✓ Skopiowano';
+          btnEl.classList.add('copied');
+          btnEl._copyTm = setTimeout(() => {
+            btnEl.textContent = btnEl._origLabel;
+            btnEl._origLabel = null;
+            btnEl.classList.remove('copied');
+          }, 1200);
+        }
       }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1369,6 +1396,68 @@
     try { document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
     cb();
+  }
+
+  // --- GLOBALNA STOPKA DLA DEEPSEEK (jedna dla wszystkich zgłoszeń, localStorage: dsFooterTemplate) ---
+  const DS_FOOTER_KEY = 'dsFooterTemplate';
+  const DS_FOOTER_DEFAULT = 'Zrób zwiad do tego zgłoszenia: znajdź powiązane pliki, funkcje i linie. Nic nie edytuj. Wpisz fakty do PLAN.md jako STATUS: DLA ARCHITEKTA z podpisem.';
+  const DS_SEP = '\n\n---\n\n'; // jedyny separator: blok zgłoszenia ⇄ stopka
+  const AI_BLOCK_MARK = '[Węzeł drzewka]';
+
+  // Stopka to TYLKO stopka. Jeśli w polu / localStorage wyląduje wklejony blok zgłoszenia
+  // (z nagłówkiem „[Węzeł drzewka]”), odcinamy blok i zostawiamy samą końcówkę po separatorze —
+  // dzięki temu blok nigdy nie skopiuje się dwa razy ani nie pojawi się przed nim przypadkowa ścieżka.
+  function sanitizeDsFooter(raw) {
+    const s = String(raw == null ? '' : raw);
+    if (s.indexOf(AI_BLOCK_MARK) < 0) return s; // zwykła stopka — bez zmian
+    const i = s.lastIndexOf(DS_SEP);
+    if (i < 0) return '';                       // wklejony sam blok → odrzucamy
+    const tail = s.slice(i + DS_SEP.length);
+    return tail.indexOf(AI_BLOCK_MARK) >= 0 ? '' : tail;
+  }
+
+  let dsFooterTemplate = DS_FOOTER_DEFAULT;
+  try {
+    const savedDsFooter = localStorage.getItem(DS_FOOTER_KEY);
+    if (savedDsFooter !== null) {
+      dsFooterTemplate = sanitizeDsFooter(savedDsFooter);
+      if (dsFooterTemplate !== savedDsFooter) localStorage.setItem(DS_FOOTER_KEY, dsFooterTemplate); // samo-naprawa
+    }
+  } catch (e) {}
+
+  function setDsFooterTemplate(value) {
+    dsFooterTemplate = value;
+    try { localStorage.setItem(DS_FOOTER_KEY, value); } catch (e) {}
+  }
+
+  function getTreeRoot() {
+    return (window.NT_GUARDIAN_STATUS && window.NT_GUARDIAN_STATUS.treeRoot) || 'D:/Antigravity-Test-html-Tree';
+  }
+
+  // SSoT pełnego bloku zgłoszenia (używa go „Kopiuj całość + screeny” oraz „Kopiuj dla DeepSeek”)
+  function buildNodeAiBlock(node) {
+    const root = getTreeRoot();
+    const shots = Array.isArray(node.screenshots) && node.screenshots.length
+      ? `screenshots: ${node.screenshots.map(s => `${root}/screenshots/${s}`).join(', ')}`
+      : '';
+    const mds = Array.isArray(node.mdFiles) && node.mdFiles.length
+      ? `notatki: ${node.mdFiles.map(m => `${root}/notatki/${m}`).join(', ')}`
+      : '';
+    const note = node.note || '';
+    return [
+      `[Węzeł drzewka] ${node.label || ''}`,
+      `id: ${node.id} | featureId: ${node.featureId || '—'} | status: ${node.status || '—'}`,
+      `path: ${node.path || '—'}`,
+      shots,
+      mds,
+      note ? `---\n${note}` : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  // SSoT kopiowania dla DeepSeek: blok zgłoszenia (dokładnie raz) + pojedynczy separator + stopka na samym końcu
+  function buildDsPayload(node) {
+    const footer = sanitizeDsFooter(dsFooterTemplate).trim();
+    return footer ? (buildNodeAiBlock(node) + DS_SEP + footer) : buildNodeAiBlock(node);
   }
 
   function showToast(msg, opts) {
@@ -2227,6 +2316,10 @@
     const missingAi = node.id !== treeData.id && (!node.featureId || !node.featureId.trim());
     $('d-ai-warn').classList.toggle('visible', missingAi);
 
+    // Globalna stopka dla DeepSeek (jedno źródło prawdy — nie zależy od wybranego zgłoszenia)
+    const dsFooterEl = $('d-ds-footer');
+    if (dsFooterEl && document.activeElement !== dsFooterEl) dsFooterEl.value = dsFooterTemplate;
+
     // Markdown note
     const guardianWidget = node.id === 'aud-tree-guardian'
       ? renderGuardianDrawerWidget()
@@ -2265,8 +2358,7 @@
         btn.onclick = e => {
           e.stopPropagation();
           const fname = decodeURIComponent(btn.dataset.copyMd);
-          const treeRoot = (window.NT_GUARDIAN_STATUS && window.NT_GUARDIAN_STATUS.treeRoot) || 'D:/Antigravity-Test-html-Tree';
-          copyText(`${treeRoot}/notatki/${fname}`, btn);
+          copyText(`${getTreeRoot()}/notatki/${fname}`, btn);
         };
       });
       mdList.querySelectorAll('[data-del-md]').forEach(el => {
@@ -2307,8 +2399,7 @@
         btn.onclick = e => {
           e.stopPropagation();
           const sname = decodeURIComponent(btn.dataset.copyShot);
-          const treeRoot = (window.NT_GUARDIAN_STATUS && window.NT_GUARDIAN_STATUS.treeRoot) || 'D:/Antigravity-Test-html-Tree';
-          copyText(`${treeRoot}/screenshots/${sname}`, btn);
+          copyText(`${getTreeRoot()}/screenshots/${sname}`, btn);
         };
       });
       shotEl.querySelectorAll('[data-del-shot]').forEach(btn => {
@@ -2784,35 +2875,6 @@
   };
   $('d-btn-add-child').onclick = () => addChildNode(selectedId);
   $('d-btn-pin').onclick = () => togglePin(selectedId);
-  const copyAiBtn = $('d-btn-copy-ai');
-  if (copyAiBtn) {
-    copyAiBtn.onclick = async () => {
-      const node = findNode(treeData, selectedId);
-      if (!node) return;
-      const snippet = (node.note || '').trim().slice(0, 1500);
-      const shots = Array.isArray(node.screenshots) && node.screenshots.length
-        ? `screenshots: ${node.screenshots.map(s => `screenshots/${s}`).join(', ')}`
-        : '';
-      const mds = Array.isArray(node.mdFiles) && node.mdFiles.length
-        ? `notatki: ${node.mdFiles.map(m => `notatki/${m}`).join(', ')}`
-        : '';
-      const payload = [
-        `[Węzeł drzewka] ${node.label || ''}`,
-        `id: ${node.id} | featureId: ${node.featureId || '—'} | status: ${node.status || '—'}`,
-        `path: ${node.path || '—'}`,
-        shots,
-        mds,
-        snippet ? `---\n${snippet}` : ''
-      ].filter(Boolean).join('\n');
-      try {
-        await navigator.clipboard.writeText(payload);
-        const origTitle = copyAiBtn.title;
-        copyAiBtn.style.color = 'var(--ok)';
-        copyAiBtn.title = 'Skopiowano dla AI!';
-        setTimeout(() => { copyAiBtn.style.color = ''; copyAiBtn.title = origTitle; }, 1400);
-      } catch {}
-    };
-  }
   const reloadDataBtn = $('btn-reload-data');
   if (reloadDataBtn) {
     reloadDataBtn.onclick = async () => {
@@ -3600,18 +3662,38 @@
     showToast(`Wygenerowano ID: ${n.featureId}`);
   };
 
-  $('btn-copy-ai-block').onclick = () => {
+  // --- AKCJE KOPIOWANIA: sekcja „Dane dla AI (Kontekst)” (jedno miejsce dla wszystkich zgłoszeń) ---
+  $('btn-copy-link').onclick = () => {
     const n = findNode(treeData, selectedId);
     if (!n) return;
-    const fid = n.featureId || generateFeatureId(n.label);
-    const lines = [
-      `📌 Kontekst z Drzewa Antigravity-Test-html (${n.label}):`,
-      `Unikalny ID funkcji: [ID: ${fid}]`,
-      n.chatId ? `ID wątku konwersacji: ${n.chatId}` : null,
-      n.path ? `Plik źródłowy: ${n.path}` : null
-    ].filter(Boolean).join('\n');
-    copyText(lines);
+    copyText((n.path || '').trim() || n.id, $('btn-copy-link'), 'link zgłoszenia');
   };
+
+  $('btn-copy-full').onclick = () => {
+    const n = findNode(treeData, selectedId);
+    if (!n) return;
+    copyText(buildNodeAiBlock(n), $('btn-copy-full'), 'całość zgłoszenia + screeny');
+  };
+
+  $('btn-copy-ds').onclick = () => {
+    const n = findNode(treeData, selectedId);
+    if (!n) return;
+    copyText(buildDsPayload(n), $('btn-copy-ds'), 'blok dla DeepSeek (ze stopką)');
+  };
+
+  $('d-ds-footer').oninput = e => {
+    const clean = sanitizeDsFooter(e.target.value);
+    if (clean !== e.target.value) e.target.value = clean; // wklejony blok od razu wycięty z pola
+    setDsFooterTemplate(clean);
+  };
+
+  // Stopka jest globalna — synchronizuj między kartami przeglądarki
+  window.addEventListener('storage', e => {
+    if (e.key !== DS_FOOTER_KEY) return;
+    dsFooterTemplate = e.newValue === null ? DS_FOOTER_DEFAULT : sanitizeDsFooter(e.newValue);
+    const el = $('d-ds-footer');
+    if (el && document.activeElement !== el) el.value = dsFooterTemplate;
+  });
 
   // --- INIT ---
   setViewMode(viewMode);
